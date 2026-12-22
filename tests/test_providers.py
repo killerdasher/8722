@@ -1,6 +1,23 @@
 from unittest.mock import MagicMock
 
-from eightseven22 import providers
+import pytest
+
+from eightseven22 import providers, transport
+
+
+def test_response_read_budget(monkeypatch):
+    connection = MagicMock()
+    response = connection.getresponse.return_value.__enter__.return_value
+    response.status = 200
+    response.read1.side_effect = [b'{"ok":', b"true}", b""]
+    assert providers.request(connection, "/v1/models", None) == {"ok": True}
+    response.read1.side_effect = lambda count: b"x" * count
+    with pytest.raises(ValueError, match="limits"):
+        providers.request(connection, "/v1/models", None)
+    times = iter([10, 11, 21])
+    monkeypatch.setattr(transport.time, "monotonic", lambda: next(times))
+    with pytest.raises(ValueError, match="limits"):
+        providers.request(connection, "/v1/models", None)
 
 
 def test_model_fallback(monkeypatch):

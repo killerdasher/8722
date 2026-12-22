@@ -39,8 +39,7 @@ def save(store: Path, record: dict[str, Any]) -> str:
 def load(store: Path, identifier: str) -> dict[str, Any]:
     if not re.fullmatch("[0-9a-f]{64}", identifier):
         raise ValueError("invalid run ID")
-    with (store / identifier).open("rb") as stream:
-        data = stream.read(16 * 1024**2 + 1)
+    data = read(store / identifier, limit=16 * 1024**2)
     if hashlib.sha256(data).hexdigest() != identifier:
         raise ValueError("case integrity check failed")
     result = json.loads(data)

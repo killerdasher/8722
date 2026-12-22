@@ -1,11 +1,25 @@
 # 8722
-A local evidence workbench by **killerdasher**, project owner and designer. Implemented with AI assistance under the owner's engineering brief.
 
-## Offline alpha
+**Local security review and public-source evidence, from the command line.**
+
+Inspect a project, keep a record of what was observed, and check a source file against that record later. Reviews run offline with Python 3.12+ and zero third-party runtime packages. Project owner and designer: **killerdasher**. Developed with AI assistance.
+
+[Quick start](#quick-start) | [Rule coverage](docs/assurance.md) | [Architecture](docs/architecture.md) | [Comparison and roadmap](docs/comparison.md) | [Security](SECURITY.md)
+
+![8722 offline report showing the rule, source line and review action for a synthetic finding](docs/demo.png)
+
+| Task | Command |
+|---|---|
+| Inspect an owned source snapshot | `8722 review PATH` |
+| Inspect an external scanner result | `8722 import-sarif FILE` |
+| Open a case as a portable HTML report | `8722 report ID --format html --output report.html` |
+| Check whether the source bytes still match | `8722 verify ID --file FILE` |
+
+## Quick start
 Use Python 3.12 or newer. From a source checkout run `uv build --wheel --out-dir dist` to build the local bundle wheel. In an activated virtual environment install the bundled wheel:
 
 ```console
-python -m pip install --no-index --find-links dist 8722==0.1.0a3
+python -m pip install --no-index --find-links dist 8722==0.1.0a4
 8722 doctor
 8722 init
 8722 review fixtures
@@ -70,8 +84,8 @@ Run `uv sync --locked`, `uv run --locked pytest tests`, `uv run --locked ruff ch
 
 Store the original run ID separately from the exported JSON. Restore checks that digest before writing. For a complete local backup, close active 8722 commands and copy the private case directory. PDF support records a fingerprint and an incomplete extraction status. UTF-8 text can be indexed by literal topic with up to 100 line citations.
 
-Exit 0 means the command produced its stated result. Read the case status for coverage. Exit 2 means input, policy, resource or availability failure. Cancellation returns 130. An unavailable optional analysis retains deterministic counts. Progress events are opt-in and exclude source text and paths.
+Exit 0 means the command produced its stated result. Read the case status for coverage. For verify, exit 1 means the source bytes differ. This check establishes byte identity only. Exit 2 means input, policy, resource or availability failure. Cancellation returns 130. An unavailable optional analysis retains deterministic counts. Progress events are opt-in and exclude source text and paths.
 
-![Offline HTML report from the synthetic fixture](docs/demo.png)
+
 
 [Rule coverage and evaluation](docs/assurance.md) and [Research method](docs/research-method.md) and [Agent skill installation](docs/skill-install.md)

@@ -15,6 +15,7 @@ from urllib.parse import quote, urlsplit
 
 from .core import load, save
 from .policy import LIMIT, TOKEN_PATTERN, redact_label
+from .transport import read_body
 
 PUBLISHERS = {"crossref": "Crossref", "worldbank": "World Bank", "rfc": "RFC Editor"}
 
@@ -59,14 +60,7 @@ def retrieve(source: str, key: str) -> bytes:
                 raise PublisherBackoff(response.getheader("Retry-After"))
             if response.status != 200:
                 raise ValueError(f"source returned HTTP {response.status}")
-            chunks = bytearray()
-            deadline = time.monotonic() + 10
-            while len(chunks) <= LIMIT and time.monotonic() < deadline:
-                chunk = response.read1(min(16384, LIMIT + 1 - len(chunks)))
-                if not chunk:
-                    return bytes(chunks)
-                chunks.extend(chunk)
-    raise ValueError("source exceeded resource limits")
+            return read_body(response, max_bytes=LIMIT, seconds=10)
 
 
 def extract(source: str, key: str, raw: bytes) -> dict[str, Any]:

@@ -1,3 +1,6 @@
+# 0.1.0a4
+Added offline source fingerprint verification, admitted case-file reads and a shared bounded response reader for providers and public sources.
+
 # 0.1.0a3
 SARIF import preserves driver rule severity separately from explicit result severity and records failed invocation coverage. File admission checks ancestors before resolving inputs and output destinations. Codex project skill discovery verified on Windows.
 

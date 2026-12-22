@@ -10,6 +10,8 @@ from collections import Counter
 from contextlib import closing
 from typing import Any
 
+from .transport import read_body
+
 
 def request(
     conn: http.client.HTTPConnection,
@@ -26,10 +28,7 @@ def request(
     with conn.getresponse() as resp:
         if resp.status != 200:
             raise ValueError("provider unavailable")
-        data = resp.read(32769)
-    if len(data) > 32768:
-        raise ValueError("provider response too large")
-    return json.loads(data)
+        return json.loads(read_body(resp, max_bytes=32768, seconds=10))
 
 
 def analyze(record: dict[str, Any], mode: str, model: str | None) -> dict[str, Any]:

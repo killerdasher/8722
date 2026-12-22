@@ -38,6 +38,14 @@ def test_offline_workflow(tmp_path, monkeypatch, capsys):
     case = json.loads(run("research", "--from-file", doc, "--term", "تعليم"))["run_id"]
     content = json.loads(run("report", case))
     assert content["matching_lines"] == [1] and content["status"] == "unverified"
+    assert json.loads(run("verify", case, "--file", doc))["status"] == "match"
+    doc.write_text("Updated edition", encoding="utf8")
+    monkeypatch.setattr(
+        sys, "argv", ["8722", "--store", str(store), "verify", case, "--file", str(doc)]
+    )
+    assert main() == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "mismatch"
+    assert json.loads(run("report", case)) == content
 
 
 def test_pdf_fingerprint(tmp_path):

@@ -9,7 +9,7 @@ from pathlib import Path
 from .assurance import ReviewCache, review
 from .core import compare, load, restore, save
 from .documents import inspect_document
-from .evidence import dossier
+from .evidence import dossier, verify_source
 from .policy import admit, entry_limit
 from .providers import analyze
 from .reports import render
@@ -33,6 +33,11 @@ def main() -> int:
     )
     analysis.add_argument("--model")
     sub.add_parser("init")
+    verify = sub.add_parser(
+        "verify", help="Compare supplied source bytes with a case fingerprint"
+    )
+    verify.add_argument("id")
+    verify.add_argument("--file", required=True, type=Path)
     backup = sub.add_parser(
         "restore", help="Restore exported JSON against its trusted original ID"
     )
@@ -103,6 +108,10 @@ def main() -> int:
         elif args.command == "init":
             args.store.mkdir(parents=True, exist_ok=True, mode=0o700)
             print("Case store ready")
+        elif args.command == "verify":
+            verification = verify_source(args.store, args.id, args.file)
+            print(json.dumps(verification))
+            return 0 if verification["status"] == "match" else 1
         elif args.command == "restore":
             print(
                 json.dumps({"run_id": restore(args.store, args.file, args.expected_id)})

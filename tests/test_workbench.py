@@ -71,3 +71,7 @@ def test_junction(tmp_path):
     with pytest.raises(ValueError, match="linked path"):
         admit(link / "new-store", allow_missing=True)
     assert admit(outside / "new-store", allow_missing=True) == outside / "new-store"
+    case = {"kind": "document", "schema": 1}
+    identifier = save(outside, case)
+    with pytest.raises(ValueError, match="linked path"):
+        load(link, identifier)
