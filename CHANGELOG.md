@@ -1,3 +1,6 @@
+# 0.1.0a3
+SARIF import preserves driver rule severity separately from explicit result severity and records failed invocation coverage. File admission checks ancestors before resolving inputs and output destinations. Codex project skill discovery verified on Windows.
+
 # 0.1.0a2
 Offline advisory data, richer manifest inspection, SARIF metadata import, resumable file checks, case backup and restore, three opt-in research operations, evidence dossiers and count-only provider summaries.
 

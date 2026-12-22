@@ -10,7 +10,7 @@ from .assurance import ReviewCache, review
 from .core import compare, load, restore, save
 from .documents import inspect_document
 from .evidence import dossier
-from .policy import entry_limit
+from .policy import admit, entry_limit
 from .providers import analyze
 from .reports import render
 from .sarif import ingest
@@ -83,6 +83,8 @@ def main() -> int:
     comparison.add_argument("new")
     args = parser.parse_args()
     try:
+        if args.command not in ("doctor", "sources"):
+            args.store = admit(args.store, allow_missing=True)
         if args.command == "doctor":
             print(
                 json.dumps(
@@ -132,7 +134,8 @@ def main() -> int:
             if args.command == "import-sarif":
                 record = ingest(args.file)
             elif args.command == "review":
-                if args.store.resolve().is_relative_to(args.root.resolve()):
+                args.root = admit(args.root)
+                if args.store.is_relative_to(args.root):
                     raise ValueError("select a store outside the review tree")
                 budget = entry_limit(args.config)
                 if args.progress:
@@ -179,7 +182,8 @@ def main() -> int:
             if args.output is None:
                 print(output)
             else:
-                with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+                destination = admit(args.output, allow_missing=True)
+                with destination.open("x", encoding="utf-8", newline="\n") as stream:
                     stream.write(output + "\n")
     except (
         ValueError,

@@ -5,7 +5,7 @@ A local evidence workbench by **killerdasher**, project owner and designer. Impl
 Use Python 3.12 or newer. From a source checkout run `uv build --wheel --out-dir dist` to build the local bundle wheel. In an activated virtual environment install the bundled wheel:
 
 ```console
-python -m pip install --no-index --find-links dist 8722==0.1.0a2
+python -m pip install --no-index --find-links dist 8722==0.1.0a3
 8722 doctor
 8722 init
 8722 review fixtures

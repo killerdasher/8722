@@ -66,3 +66,8 @@ def test_junction(tmp_path):
     else:
         link.symlink_to(outside, target_is_directory=True)
     assert review(root)["inventory"] == []
+    from eightseven22.policy import admit
+
+    with pytest.raises(ValueError, match="linked path"):
+        admit(link / "new-store", allow_missing=True)
+    assert admit(outside / "new-store", allow_missing=True) == outside / "new-store"

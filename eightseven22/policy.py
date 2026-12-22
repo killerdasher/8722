@@ -36,17 +36,22 @@ def entry_limit(config: Path | None) -> int:
     return value
 
 
-def admit(path: Path) -> Path:
+def admit(path: Path, *, allow_missing: bool = False) -> Path:
     path = path.absolute()
     if os.name == "nt" and (
         path.drive.startswith("\\\\") or any(":" in part for part in path.parts[1:])
     ):
         raise ValueError("network, device and alternate-stream paths are unsupported")
-    for entry in (*path.parents, path):
-        info = entry.lstat()
+    for entry in (*reversed(path.parents), path):
+        try:
+            info = entry.lstat()
+        except FileNotFoundError:
+            if allow_missing and ".." not in path.parts:
+                break
+            raise
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 1024:
             raise ValueError("linked path blocked")
-    return path.resolve(strict=True)
+    return path.resolve(strict=not allow_missing)
 
 
 def read(path: Path, *, limit: int = LIMIT) -> bytes:
