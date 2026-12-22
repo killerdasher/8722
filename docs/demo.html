@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><meta name="viewport" content="width=device-width,initial-scale=1"><title>8722 evidence report</title><style>body{font:1rem/1.55 system-ui;color:#182f39;max-width:78rem;margin:auto;padding:2rem}h1{border-bottom:3px solid #087b74}table{border-collapse:collapse;width:100%}td,th{text-align:start;vertical-align:top;padding:.5rem;border-bottom:1px solid #aaa;overflow-wrap:anywhere}details{margin-top:2rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>8722 evidence report</h1><p>2 files inspected · 0 skipped · 1 review candidates</p><table><thead><tr><th scope='col'>Rule</th><th scope='col'>Source</th><th scope='col'>Line</th><th scope='col'>Severity</th><th scope='col'>Review action</th></tr></thead><tbody><tr><td dir='auto'>8722-DEBUG</td><td dir='auto'>positive/settings.py</td><td dir='auto'>1</td><td dir='auto'>medium</td><td dir='auto'>Check deployment settings and disable production debug output.</td></tr></tbody></table><details open><summary>Evidence record</summary><pre dir="auto">{
+  &quot;findings&quot;: [
+    {
+      &quot;confidence&quot;: &quot;pattern match&quot;,
+      &quot;cvss&quot;: &quot;unscored&quot;,
+      &quot;line&quot;: 1,
+      &quot;path&quot;: &quot;positive/settings.py&quot;,
+      &quot;remediation&quot;: &quot;Check deployment settings and disable production debug output.&quot;,
+      &quot;rule&quot;: &quot;8722-DEBUG&quot;,
+      &quot;severity&quot;: &quot;medium&quot;,
+      &quot;sha256&quot;: &quot;8a40364fdb6980c3f674b612e0c9246a6588c051bde3ed62d910660892da5890&quot;,
+      &quot;source_version&quot;: &quot;1&quot;,
+      &quot;status&quot;: &quot;needs review&quot;,
+      &quot;weakness&quot;: &quot;CWE-489&quot;
+    }
+  ],
+  &quot;inventory&quot;: [
+    {
+      &quot;path&quot;: &quot;negative/settings.py&quot;,
+      &quot;sha256&quot;: &quot;bbf3e29cc11c9989e4f6842b0f36d7cbbd28bd5c3cd2f3376b24e1964a73ef72&quot;
+    },
+    {
+      &quot;path&quot;: &quot;positive/settings.py&quot;,
+      &quot;sha256&quot;: &quot;8a40364fdb6980c3f674b612e0c9246a6588c051bde3ed62d910660892da5890&quot;
+    }
+  ],
+  &quot;kind&quot;: &quot;review&quot;,
+  &quot;schema&quot;: 1,
+  &quot;skipped&quot;: 0,
+  &quot;status&quot;: &quot;reviewed&quot;
+}</pre></details></html>

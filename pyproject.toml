@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "8722"
+version = "0.1.0a2"
+description = "Local assurance and public document evidence workbench"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{name = "killerdasher"}]
+dependencies = []
+[dependency-groups]
+dev = ["ruff==0.16.0", "pytest==9.1.1", "mypy==2.3.0", "setuptools==84.2.1"]
+[project.scripts]
+"8722" = "eightseven22.cli:main"
+[tool.setuptools]
+packages = ["eightseven22"]
+[tool.setuptools.package-data]
+eightseven22 = ["advisory.json"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+

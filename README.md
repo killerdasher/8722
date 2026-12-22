@@ -1,0 +1,77 @@
+# 8722
+A local evidence workbench by **killerdasher**, project owner and designer. Implemented with AI assistance under the owner's engineering brief.
+
+## Offline alpha
+Use Python 3.12 or newer. From a source checkout run `uv build --wheel --out-dir dist` to build the local bundle wheel. In an activated virtual environment install the bundled wheel:
+
+```console
+python -m pip install --no-index --find-links dist 8722==0.1.0a2
+8722 doctor
+8722 init
+8722 review fixtures
+8722 report RUN_ID --format html
+8722 research --from-file public-note.txt
+```
+
+Replace RUN_ID with the ID printed by review. Redirect report output to an HTML file to open it offline. From the checkout, `python -m eightseven22.cli` accepts the same arguments. Use `--store DIRECTORY` before the command to select a private case directory. Default is ~/.8722/cases.
+
+Review flags supported GitHub token shapes, literal DEBUG = True in settings.py and private-key header lines in supported UTF-8 files. Findings include the source hash, relative path, line and suggested review action. Check the referenced line against its hashed source, confirm deployment context, and review a separate change. Findings are review candidates. Unsupported files count toward incomplete coverage. Excluded dependency, VCS and cache directories are outside coverage.
+
+Document research fingerprints supplied public text. Titles, URLs and publishers are operator assertions. Keep sensitive information out of metadata and file names. The SHA-256 identifies the bytes observed. Preserve the original document separately.
+
+Status and limitations appear in docs/architecture.md and docs/checkpoint.md. The local package name is provisional.
+
+When reviewing requirements.txt, the CLI records package names, exact numeric version pins and line numbers. Includes, ranges, URLs and other unsupported declarations count toward incomplete coverage. It never resolves or installs packages.
+
+
+## Evidence workflow
+
+```console
+8722 import-sarif scanner.sarif
+8722 sources list
+8722 fetch worldbank 2023 --online
+8722 fetch crossref 10.1038/nphys1170 --online
+8722 fetch rfc 8259 --online
+8722 fetch worldbank 2023
+8722 dossier --question "What population does the publisher report for 2023?" RUN_ID
+8722 report DOSSIER_ID --format html
+```
+
+Each online command contacts its named publisher once. Omitting --online replays an existing observation. The SARIF importer retains original level, a hash of the original file, and JSON pointers for each occurrence. Only identical result objects within the same run are coalesced. Free-text scanner messages remain in the original. Keep that file for inspection.
+
+The frozen advisory check covers one published Requests advisory. See [source registry](docs/source-registry.md) for scope and provenance. Repeating an interrupted review re-reads admitted files and reuses completed checks for identical paths, hashes and rule revisions.
+
+## Optional model summary
+
+```console
+8722 analyze REVIEW_ID
+8722 analyze REVIEW_ID --mode ollama --model INSTALLED_MODEL
+8722 analyze REVIEW_ID --mode lmstudio --model INSTALLED_MODEL
+8722 analyze REVIEW_ID --mode openai --model AVAILABLE_MODEL
+```
+
+Local clients check the loopback model list first. OpenAI mode previews the exact count-only request and requires interactive approval and an API key for that request. Provider terms and usage charges apply. Keys are entered at the terminal and never saved by 8722. An unavailable provider returns the deterministic severity counts.
+
+## Development
+
+Run `uv sync --locked`, `uv run --locked pytest tests`, `uv run --locked ruff check eightseven22 tests` and `uv run --locked mypy eightseven22`. An offline wheel installation uses no runtime dependencies.
+
+
+## Review, compare and back up
+
+```console
+8722 review fixtures --config examples/8722.toml --progress
+8722 compare OLD_RUN_ID NEW_RUN_ID
+8722 export RUN_ID --output backup.json
+8722 restore backup.json --expected-id RUN_ID
+8722 report RUN_ID --format html --output report.html
+8722 research --from-file agency.txt --publisher "Example agency" --term population
+```
+
+Store the original run ID separately from the exported JSON. Restore checks that digest before writing. For a complete local backup, close active 8722 commands and copy the private case directory. PDF support records a fingerprint and an incomplete extraction status. UTF-8 text can be indexed by literal topic with up to 100 line citations.
+
+Exit 0 means the command produced its stated result. Read the case status for coverage. Exit 2 means input, policy, resource or availability failure. Cancellation returns 130. An unavailable optional analysis retains deterministic counts. Progress events are opt-in and exclude source text and paths.
+
+![Offline HTML report from the synthetic fixture](docs/demo.png)
+
+[Rule coverage and evaluation](docs/assurance.md) and [Research method](docs/research-method.md) and [Agent skill installation](docs/skill-install.md)
