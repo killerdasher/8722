@@ -1,3 +1,11 @@
+# 0.1.0a3 engineering checkpoint, December 23
+
+Implementation commit 4db598313f491fcd7e57aabaaf0a0ab97b79eb39 on development. git show --name-status lists the 11 changed files. SARIF imports retain unsuccessful-invocation status and driver severity metadata. Input and output path admission checks ancestors before resolving destinations.
+
+Windows source tests on Python 3.14 and installed-wheel tests on Python 3.12.10 each finished with 30 passed, 0 failed, 0 skipped. Commands were python -m pytest -q -p no:cacheprovider tests, ruff check eightseven22 tests benchmarks tools and python -m mypy eightseven22. The fresh wheel environment ran python -I -m pytest outside the source tree. The installed CLI produced fixture run 41add42f4f6e05efbb67eb5c6fe9306ff7c8042c609b67945e8bc931a64d9b27. Wheel SHA-256 ab932c1af01626a594828403f55c2faa1c60a53c1fb0b09f0b39950217320517.
+
+Codex CLI 0.179.0 and OpenCode 2.6.3 discovered the project skill on Windows. See skill-install.md for observed startup behavior. Neither configured local-model port responded to the capability probe within one second. Live model generation remains unverified. GitHub advertised repo, gist and read:org scopes. Cross-platform CI still needs workflow authorization. Public release requires owner approval.
+
 # 0.1.0a2 engineering checkpoint
 
 The tested implementation on release/v0.1-rc is b80e1af362619199245052dcd4baf1147ab54c46. List its 41 changed files with git show --name-status b80e1af. Its predecessor is 0b1ac4d5d8f53838919bf72e6c89ae0bfed53c8b. The private GitHub development snapshot excludes the workflow because GitHub requires an additional OAuth permission for that file.

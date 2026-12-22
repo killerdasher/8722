@@ -4,6 +4,6 @@ Copy the entire skills/8722-review directory into the selected project's .agents
 
 On December 23, 2026 Codex CLI 0.179.0 returned 8722-review as enabled through app-server skills/list for an isolated Git project. The reported path matched the installed SKILL.md. This verified discovery without requesting model output.
 
-OpenCode 2.6.3 returned an empty skill.list for an isolated Windows project using the documented project directory. Adding an explicit local skill source also returned an empty list. OpenCode integration on that installation remains unverified. The CLI works independently.
+OpenCode 2.6.3 discovered the skill in .opencode/skills/8722-review on Windows. The test used a temporary Git project and a single loopback-only server. Its first GET /api/skill response was empty. A second read one second later returned the expected ID and skill body for that project. If discovery appears empty at startup, check the same running instance again. These checks exercised host discovery without sending a prompt to a model.
 
-[Codex skills](https://developers.openai.com/codex/skills/) ? [Codex app-server](https://developers.openai.com/codex/app-server/) ? [OpenCode skills](https://opencode.ai/docs/skills/) ? [Agent Skills](https://agentskills.io/specification)
+[Codex skills](https://developers.openai.com/codex/skills/) and [Codex app-server](https://developers.openai.com/codex/app-server/) and [OpenCode skills](https://opencode.ai/docs/skills/) and [Agent Skills](https://agentskills.io/specification)
