@@ -57,10 +57,24 @@ with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
         root / "fixtures/positive/settings.py",
         root / "skills/8722-review/SKILL.md",
         root / "examples/8722.toml",
-        *sorted((root / "docs").glob("*")),
+        root / "SECURITY.md",
+        root / "CHANGELOG.md",
+        root / "docs/architecture.md",
+        root / "docs/assurance.md",
+        root / "docs/checkpoint.md",
+        root / "docs/comparison.md",
+        root / "docs/demo.html",
+        root / "docs/demo.png",
+        root / "docs/market-review.md",
+        root / "docs/research-method.md",
+        root / "docs/review-2026-12-23.md",
+        root / "docs/skill-install.md",
+        root / "docs/source-registry.md",
+        root / "docs/upstream-observations.md",
     ):
-        if path.is_file():
-            bundle.write(path, path.relative_to(root).as_posix())
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError("invalid release input")
+        bundle.write(path, path.relative_to(root).as_posix())
 checks = [wheel, bom, archive]
 (dist / "SHA256SUMS").write_text(
     "".join(
