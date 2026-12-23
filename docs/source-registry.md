@@ -11,3 +11,5 @@ Only the following operations are enabled. Each --online invocation sends one GE
 All three sample calls returned data without payment credentials. Service availability, pricing and provider quotas are external conditions. Case records retain a response digest, citation and retrieval timestamp. Raw remote payloads, author lists and personal-profile searches are outside this pilot.
 
 The frozen assurance dataset is independent of research fetches. It records 151 explicitly enumerated PyPI versions for one advisory. Matching is deliberately limited to supported numeric declarations. Missing matches have no general security meaning. [OSV record](https://api.osv.dev/v1/vulns/GHSA-9wx4-h78v-vm56) · [GitHub advisory](https://github.com/advisories/GHSA-9wx4-h78v-vm56)
+
+Alpha 5 adds numeric affected ranges for lodash and lodash-es from [GHSA-35jh-r3h4-6jhm](https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) and [GHSA-29mw-wpgm-hmr9](https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9). Source timestamps and response digests are in advisory.json. Fixed endpoints were checked against the GitHub Advisory Database.

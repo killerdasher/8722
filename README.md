@@ -19,7 +19,7 @@ Inspect a project, keep a record of what was observed, and check a source file a
 Use Python 3.12 or newer. From a source checkout run `uv build --wheel --out-dir dist` to build the local bundle wheel. In an activated virtual environment install the bundled wheel:
 
 ```console
-python -m pip install --no-index --find-links dist 8722==0.1.0a4
+python -m pip install --no-index --find-links dist 8722==0.1.0a5
 8722 doctor
 8722 init
 8722 review fixtures
@@ -53,7 +53,7 @@ When reviewing requirements.txt, the CLI records package names, exact numeric ve
 
 Each online command contacts its named publisher once. Omitting --online replays an existing observation. The SARIF importer retains original level, a hash of the original file, and JSON pointers for each occurrence. Only identical result objects within the same run are coalesced. Free-text scanner messages remain in the original. Keep that file for inspection.
 
-The frozen advisory check covers one published Requests advisory. See [source registry](docs/source-registry.md) for scope and provenance. Repeating an interrupted review re-reads admitted files and reuses completed checks for identical paths, hashes and rule revisions.
+The frozen advisory check covers three published advisories for Requests, lodash and lodash-es. See [source registry](docs/source-registry.md) for scope and provenance. Repeating an interrupted review re-reads admitted files and reuses completed checks for identical paths, hashes and rule revisions.
 
 ## Optional model summary
 
@@ -89,3 +89,19 @@ Exit 0 means the command produced its stated result. Read the case status for co
 
 
 [Rule coverage and evaluation](docs/assurance.md) and [Research method](docs/research-method.md) and [Agent skill installation](docs/skill-install.md)
+
+
+## Release comparisons and evidence handoff
+
+```console
+8722 compare BASELINE_ID CURRENT_ID --ci
+8722 pack DOSSIER_ID --output handoff.json
+8722 --store recipient unpack handoff.json --expected-id DOSSIER_ID
+8722 --store recipient report DOSSIER_ID --format html --output dossier.html
+```
+
+CI prints JSON with added, removed and changed findings. Exit 0 means complete coverage under the selected checks with no additions, 1 means new findings, and 2 means incomplete coverage or an error. A changed finding is reported separately. The two review records must be in the same store.
+
+Give the recipient the original dossier ID separately. The bounded bundle contains the dossier and its referenced evidence records, including operator notes. Review it before sharing. Raw documents and publisher response bodies remain separate. The recipient can check a supplied original with `8722 verify`.
+
+Numeric Python pins are recognized in requirements.txt, project.dependencies and public-PyPI uv.lock entries. Supported npm package-lock v2/v3 entries are compared against frozen numeric ranges. Prereleases, unresolved declarations and other advisories are outside coverage.

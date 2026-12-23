@@ -40,10 +40,11 @@ def inspect_file(
     path = Path(name)
     findings: list[dict[str, Any]] = []
     item: dict[str, Any] = {"path": name, "sha256": digest}
-    if path.name in {"pyproject.toml", "package-lock.json"}:
+    if path.name in {"pyproject.toml", "package-lock.json", "uv.lock"}:
         item["manifest"] = manifest_metadata(path.name, lines)
     if path.name == "requirements.txt":
         item["manifest"] = pinned_requirements(lines)
+    if "declarations" in item.get("manifest", {}):
         findings.extend(match_manifest(item["manifest"], name, digest))
         if len(findings) > 5000:
             raise ValueError("finding limit exceeded")
@@ -90,7 +91,7 @@ class ReviewCache:
                     "path": name,
                     "digest": digest,
                     "snapshot": SNAPSHOT_SHA256,
-                    "rules": 5,
+                    "rules": 6,
                 }
             )
         ).hexdigest()
@@ -179,5 +180,8 @@ def review(
         else "reviewed",
         "skipped": skipped,
         "inventory": sorted(inventory, key=lambda x: x["path"]),
-        "findings": sorted(findings, key=lambda x: (x["path"], x["line"], x["rule"])),
+        "findings": sorted(
+            findings,
+            key=lambda x: (x["path"], x["line"] or 0, x.get("pointer", ""), x["rule"]),
+        ),
     }

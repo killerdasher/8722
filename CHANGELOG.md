@@ -1,3 +1,6 @@
+# 0.1.0a5
+Added Python and npm lockfile advisory matching, CI release comparisons, and verified offline dossier handoff.
+
 # 0.1.0a4
 Added offline source fingerprint verification, admitted case-file reads and a shared bounded response reader for providers and public sources.
 

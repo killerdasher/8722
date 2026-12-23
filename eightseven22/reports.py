@@ -27,11 +27,14 @@ def render(record: dict[str, Any], fmt: str) -> str:
             summary = f"<p>{len(record['inventory'])} files inspected · {record['skipped']} skipped · {len(record['findings'])} review candidates</p>"
             if record["findings"]:
                 summary += table(
-                    ("Rule", "Source", "Line", "Severity", "Review action"),
+                    ("Rule", "Source", "Location", "Severity", "Review action"),
                     [
                         [
-                            f[k]
-                            for k in ("rule", "path", "line", "severity", "remediation")
+                            f["rule"],
+                            f["path"],
+                            f.get("pointer") or f["line"],
+                            f["severity"],
+                            f["remediation"],
                         ]
                         for f in record["findings"]
                     ],
@@ -69,12 +72,16 @@ def render(record: dict[str, Any], fmt: str) -> str:
             "ruleId": f["rule"],
             "level": "error" if f["severity"] in ("critical", "high") else "warning",
             "message": {"text": f["remediation"]},
-            "properties": {"severity": f["severity"], "confidence": f["confidence"]},
+            "properties": {
+                "severity": f["severity"],
+                "confidence": f["confidence"],
+                **({"pointer": f["pointer"]} if "pointer" in f else {}),
+            },
             "locations": [
                 {
                     "physicalLocation": {
                         "artifactLocation": {"uri": quote(f["path"])},
-                        "region": {"startLine": f["line"]},
+                        **({"region": {"startLine": f["line"]}} if f["line"] else {}),
                     }
                 }
             ],

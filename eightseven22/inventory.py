@@ -76,6 +76,28 @@ def manifest_metadata(name: str, lines: list[str]) -> dict[str, Any]:
                         "pointer": "/packages/" + path.replace("/", "~1"),
                     }
                 )
+        elif name == "uv.lock":
+            doc = tomllib.loads("\n".join(lines))
+            if doc.get("version") != 1 or not isinstance(doc.get("package"), list):
+                raise ValueError("unsupported uv lock format")
+            for i, pkg in enumerate(doc["package"]):
+                if (
+                    pkg.get("source", {}).get("registry", "").rstrip("/")
+                    != "https://pypi.org/simple"
+                ):
+                    unsupported += 1
+                    continue
+                pin = PIN.fullmatch(f"{pkg['name']}=={pkg['version']}")
+                if not pin or TOKEN_PATTERN.search(pin[1]):
+                    unsupported += 1
+                    continue
+                rows.append(
+                    {
+                        "name": re.sub(r"[-_.]+", "-", pin[1]).lower(),
+                        "version": pin[2],
+                        "pointer": f"package[{i}]",
+                    }
+                )
         else:
             doc = tomllib.loads("\n".join(lines))
             dependencies = doc.get("project", {}).get("dependencies", [])
@@ -108,5 +130,5 @@ def manifest_metadata(name: str, lines: list[str]) -> dict[str, Any]:
         "status": "incomplete" if unsupported or not rows else "reviewed",
         "declarations": rows,
         "unsupported_entries": unsupported,
-        "scope": "Inventory only",
+        "scope": "Supported numeric package declarations",
     }

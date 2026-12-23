@@ -70,8 +70,13 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
     }
     if before.get("kind") == after.get("kind") == "review":
 
-        def index(case: dict[str, Any]) -> dict[tuple[str, str, int], dict[str, Any]]:
-            return {(f["rule"], f["path"], f["line"]): f for f in case["findings"]}
+        def index(
+            case: dict[str, Any],
+        ) -> dict[tuple[str, str, int, str], dict[str, Any]]:
+            return {
+                (f["rule"], f["path"], f["line"] or 0, f.get("pointer", "")): f
+                for f in case["findings"]
+            }
 
         old, new = index(before), index(after)
         diff.update(

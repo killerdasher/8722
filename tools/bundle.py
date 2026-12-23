@@ -28,7 +28,7 @@ sbom = {
     "components": [
         {
             "type": "data",
-            "name": "GHSA-9wx4-h78v-vm56 snapshot",
+            "name": "Selected PyPI and npm advisory snapshot",
             "bom-ref": "snapshot",
             "hashes": [
                 {

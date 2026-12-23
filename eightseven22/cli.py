@@ -10,6 +10,7 @@ from .assurance import ReviewCache, review
 from .core import compare, load, restore, save
 from .documents import inspect_document
 from .evidence import dossier, verify_source
+from .handoff import pack, unpack
 from .policy import admit, entry_limit
 from .providers import analyze
 from .reports import render
@@ -33,6 +34,14 @@ def main() -> int:
     )
     analysis.add_argument("--model")
     sub.add_parser("init")
+    bundle = sub.add_parser(
+        "pack", help="Export a dossier and all referenced case records"
+    )
+    bundle.add_argument("id")
+    bundle.add_argument("--output", required=True, type=Path)
+    transfer = sub.add_parser("unpack", help="Verify and restore a dossier bundle")
+    transfer.add_argument("file", type=Path)
+    transfer.add_argument("--expected-id", required=True)
     verify = sub.add_parser(
         "verify", help="Compare supplied source bytes with a case fingerprint"
     )
@@ -86,6 +95,11 @@ def main() -> int:
     comparison = sub.add_parser("compare")
     comparison.add_argument("old")
     comparison.add_argument("new")
+    comparison.add_argument(
+        "--ci",
+        action="store_true",
+        help="Summarize review changes; exit 1 for new findings, 2 for incomplete coverage",
+    )
     args = parser.parse_args()
     try:
         if args.command not in ("doctor", "sources"):
@@ -112,6 +126,12 @@ def main() -> int:
             verification = verify_source(args.store, args.id, args.file)
             print(json.dumps(verification))
             return 0 if verification["status"] == "match" else 1
+        elif args.command == "pack":
+            pack(args.store, args.id, args.output)
+            print(json.dumps({"run_id": args.id, "status": "exported"}))
+        elif args.command == "unpack":
+            count = unpack(args.store, args.file, args.expected_id)
+            print(json.dumps({"run_id": args.expected_id, "verified_records": count}))
         elif args.command == "restore":
             print(
                 json.dumps({"run_id": restore(args.store, args.file, args.expected_id)})
@@ -185,7 +205,27 @@ def main() -> int:
             )
         elif args.command == "compare":
             before, after = (load(args.store, i) for i in (args.old, args.new))
-            print(json.dumps(compare(before, after)))
+            diff = compare(before, after)
+            if args.ci:
+                if before.get("kind") != "review" or after.get("kind") != "review":
+                    raise ValueError("CI comparison requires two reviews")
+                counts = {k: len(diff[k]) for k in ("added", "removed", "changed")}
+                complete = before.get("status") == after.get("status") == "reviewed"
+                print(
+                    json.dumps(
+                        {
+                            "baseline": args.old,
+                            "current": args.new,
+                            "complete": complete,
+                            **counts,
+                            "details": diff,
+                        }
+                    )
+                )
+                if not complete:
+                    return 2
+                return 1 if counts["added"] else 0
+            print(json.dumps(diff))
         else:
             output = render(load(args.store, args.id), args.format)
             if args.output is None:
