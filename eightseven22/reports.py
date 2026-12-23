@@ -48,6 +48,27 @@ def render(record: dict[str, Any], fmt: str) -> str:
                     for s in record["sources"]
                 ],
             )
+            dated = sorted(
+                (s["observed"], s["title"])
+                for s in record["sources"]
+                if s.get("observed", "unspecified") != "unspecified"
+            )
+            if dated:
+                summary += "<h2>Source timeline</h2>" + table(
+                    ("Observation or publication date", "Document"),
+                    [list(row) for row in dated],
+                )
+            summary += "<h2>Source relationships</h2>" + table(
+                ("Publisher", "Document", "Shared content or origin"),
+                [
+                    [
+                        s["publisher"],
+                        s["title"],
+                        "Yes" if s["duplicate_content_or_origin"] else "No",
+                    ]
+                    for s in record["sources"]
+                ],
+            )
         return (
             '<!doctype html><html lang="en"><meta charset="utf-8">'
             '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;">'

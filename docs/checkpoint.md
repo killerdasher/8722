@@ -1,3 +1,9 @@
+# 0.1.0a6 delivery checkpoint
+
+Windows source and clean installed-wheel suites each passed 35 tests with zero failures or skips. Ruff passed and mypy checked 19 application modules. Optional PDF indexing found the selected term once on each of two generated PDF pages. The viewer served an actual loopback HTTP response and exited at the configured deadline. pip-audit reported no known vulnerabilities in the checked Windows development and optional PDF requirements. See assurance.md for externally authored benchmark inputs, the pre-fix misses and the remaining held-out miss.
+
+Pilot invitations, two-release retention and human bilingual usability observations require participants. Public distribution awaits owner selection and approval. GitHub's authenticated session lacks workflow scope, so Linux and macOS CI remain pending. Live local-model generation is still unverified. The optional PDF dependency is installed separately from the offline core bundle.
+
 # 0.1.0a3 engineering checkpoint, December 23
 
 Implementation commit 4db598313f491fcd7e57aabaaf0a0ab97b79eb39 on development. git show --name-status lists the 11 changed files. SARIF imports retain unsuccessful-invocation status and driver severity metadata. Input and output path admission checks ancestors before resolving destinations.

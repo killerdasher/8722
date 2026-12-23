@@ -16,6 +16,8 @@ from .providers import analyze
 from .reports import render
 from .sarif import ingest
 from .sources import PUBLISHERS, collect
+from .triage import annotate, decide
+from .viewer import view
 
 
 def main() -> int:
@@ -25,6 +27,11 @@ def main() -> int:
     parser.add_argument("--store", type=Path, default=Path.home() / ".8722" / "cases")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
+    viewer = sub.add_parser(
+        "view", help="Display one report on loopback until timeout or Ctrl+C"
+    )
+    viewer.add_argument("id")
+    viewer.add_argument("--seconds", type=int, default=120)
     analysis = sub.add_parser("analyze", help="Summarize local review counts")
     analysis.add_argument("id")
     analysis.add_argument(
@@ -93,6 +100,15 @@ def main() -> int:
             "--format", choices=["json", "markdown", "sarif", "html"], default="json"
         )
     comparison = sub.add_parser("compare")
+    triage = sub.add_parser(
+        "triage", help="Record a decision against a numbered review finding"
+    )
+    triage.add_argument("id")
+    triage.add_argument("finding", type=int)
+    triage.add_argument("action", choices=["accept", "defer", "dismiss"])
+    triage.add_argument("--reason", required=True)
+    triage.add_argument("--expires", required=True)
+    comparison.add_argument("--decision", action="append", default=[])
     comparison.add_argument("old")
     comparison.add_argument("new")
     comparison.add_argument(
@@ -119,6 +135,8 @@ def main() -> int:
             if review_record["kind"] != "review":
                 raise ValueError("analysis requires a review")
             print(json.dumps(analyze(review_record, args.mode, args.model)))
+        elif args.command == "view":
+            view(render(load(args.store, args.id), "html"), args.seconds)
         elif args.command == "init":
             args.store.mkdir(parents=True, exist_ok=True, mode=0o700)
             print("Case store ready")
@@ -203,9 +221,23 @@ def main() -> int:
                     {"run_id": save(args.store, record), "status": record["status"]}
                 )
             )
+        elif args.command == "triage":
+            decision = decide(
+                load(args.store, args.id),
+                args.id,
+                args.finding,
+                args.action,
+                args.reason,
+                args.expires,
+            )
+            print(json.dumps({"run_id": save(args.store, decision)}))
         elif args.command == "compare":
             before, after = (load(args.store, i) for i in (args.old, args.new))
             diff = compare(before, after)
+            if args.decision:
+                if after.get("kind") != "review" or len(args.decision) > 100:
+                    raise ValueError("invalid decision selection")
+                annotate(diff, after, [load(args.store, i) for i in args.decision])
             if args.ci:
                 if before.get("kind") != "review" or after.get("kind") != "review":
                     raise ValueError("CI comparison requires two reviews")

@@ -5,7 +5,9 @@ import json
 from importlib.resources import files
 from typing import Any
 
-SNAPSHOT_SHA256 = "9fd61270ff284c3bdce8067583671cae1b20df8eafebee0489c8be8b8a05fed3"
+from .versions import semver
+
+SNAPSHOT_SHA256 = "db8801e631d5d742f7821ea75e0dcdf8ac6575293285b426cf0932f8a9f18cb0"
 
 
 def snapshot() -> dict[str, Any]:
@@ -33,11 +35,15 @@ def match_manifest(
             if pin["name"] != source["package"]:
                 continue
             if source["ecosystem"] == "npm":
-                version = numeric_version(pin["version"])
+                version = semver(pin["version"])
+                floor = semver(source["introduced"])
+                ceiling = semver(source["fixed"])
+                if ceiling is None or (floor is None and source["introduced"] != "0"):
+                    raise ValueError("unsupported advisory boundary")
                 affected = (
-                    numeric_version(source["introduced"])
-                    <= version
-                    < numeric_version(source["fixed"])
+                    version is not None
+                    and (floor is None or floor <= version)
+                    and version < ceiling
                 )
             else:
                 affected = pin["version"] in versions
@@ -59,7 +65,3 @@ def match_manifest(
                     }
                 )
     return findings
-
-
-def numeric_version(value: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in value.split("."))

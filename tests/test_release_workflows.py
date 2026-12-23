@@ -98,5 +98,8 @@ def test_locked_dependencies_and_ci(tmp_path, monkeypatch, capsys):
     results = run("report", current, "--format", "sarif")["runs"][0]["results"]
     assert all("region" not in r["locations"][0]["physicalLocation"] for r in results)
     write_lock("4.17.21-beta.1")
+    prerelease = run("review", project)["run_id"]
+    assert len(run("report", prerelease)["findings"]) == 3
+    write_lock("4.17.21-beta.01")
     partial = run("review", project)["run_id"]
     assert not run("compare", current, partial, "--ci", code=2)["complete"]

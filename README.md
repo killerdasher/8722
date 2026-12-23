@@ -19,7 +19,7 @@ Inspect a project, keep a record of what was observed, and check a source file a
 Use Python 3.12 or newer. From a source checkout run `uv build --wheel --out-dir dist` to build the local bundle wheel. In an activated virtual environment install the bundled wheel:
 
 ```console
-python -m pip install --no-index --find-links dist 8722==0.1.0a5
+python -m pip install --no-index --find-links dist 8722==0.1.0a6
 8722 doctor
 8722 init
 8722 review fixtures
@@ -53,7 +53,7 @@ When reviewing requirements.txt, the CLI records package names, exact numeric ve
 
 Each online command contacts its named publisher once. Omitting --online replays an existing observation. The SARIF importer retains original level, a hash of the original file, and JSON pointers for each occurrence. Only identical result objects within the same run are coalesced. Free-text scanner messages remain in the original. Keep that file for inspection.
 
-The frozen advisory check covers three published advisories for Requests, lodash and lodash-es. See [source registry](docs/source-registry.md) for scope and provenance. Repeating an interrupted review re-reads admitted files and reuses completed checks for identical paths, hashes and rule revisions.
+The frozen advisory check covers four published advisories for Requests, lodash and lodash-es. See [source registry](docs/source-registry.md) for scope and provenance. Repeating an interrupted review re-reads admitted files and reuses completed checks for identical paths, hashes and rule revisions.
 
 ## Optional model summary
 
@@ -82,7 +82,7 @@ Run `uv sync --locked`, `uv run --locked pytest tests`, `uv run --locked ruff ch
 8722 research --from-file agency.txt --publisher "Example agency" --term population
 ```
 
-Store the original run ID separately from the exported JSON. Restore checks that digest before writing. For a complete local backup, close active 8722 commands and copy the private case directory. PDF support records a fingerprint and an incomplete extraction status. UTF-8 text can be indexed by literal topic with up to 100 line citations.
+Store the original run ID separately from the exported JSON. Restore checks that digest before writing. For a complete local backup, close active 8722 commands and copy the private case directory. Core PDF support records a fingerprint. The optional pdf extra indexes textual PDF pages for a supplied term. UTF-8 text can be indexed by literal topic with up to 100 line citations.
 
 Exit 0 means the command produced its stated result. Read the case status for coverage. For verify, exit 1 means the source bytes differ. This check establishes byte identity only. Exit 2 means input, policy, resource or availability failure. Cancellation returns 130. An unavailable optional analysis retains deterministic counts. Progress events are opt-in and exclude source text and paths.
 
@@ -104,4 +104,19 @@ CI prints JSON with added, removed and changed findings. Exit 0 means complete c
 
 Give the recipient the original dossier ID separately. The bounded bundle contains the dossier and its referenced evidence records, including operator notes. Review it before sharing. Raw documents and publisher response bodies remain separate. The recipient can check a supplied original with `8722 verify`.
 
-Numeric Python pins are recognized in requirements.txt, project.dependencies and public-PyPI uv.lock entries. Supported npm package-lock v2/v3 entries are compared against frozen numeric ranges. Prereleases, unresolved declarations and other advisories are outside coverage.
+Numeric Python pins are recognized in requirements.txt, project.dependencies and public-PyPI uv.lock entries. Supported npm package-lock v2/v3 entries are compared against frozen numeric ranges. Resolved npm prereleases use SemVer precedence. Unresolved declarations and advisories outside the snapshot remain outside coverage.
+
+
+## Review decisions and local viewing
+
+```console
+8722 triage REVIEW_ID 1 defer --reason "Check deployment settings" --expires YYYY-MM-DD
+8722 compare BASELINE_ID CURRENT_ID --ci --decision DECISION_ID
+8722 view DOSSIER_ID --seconds 120
+```
+
+Findings are numbered from one in report order. A decision applies only to the exact finding fingerprint and expires at the end of the specified UTC date. Supply its ID explicitly to carry it forward. CI continues to surface findings independently of the decision. The viewer prints a temporary loopback URL, serves only that report, and closes on timeout or Ctrl+C. New dossiers can show dated source observations and publisher relationships.
+
+For PDF text-layer indexing, install the optional dependency with `python -m pip install ".[pdf]"` from the checkout and run `8722 research --from-file publication.pdf --term population`. The indexer returns page numbers and occurrence counts, capped at 200 pages and one million text characters. Scanned images need separate OCR. Missing optional software, encrypted files and extraction failures produce incomplete results.
+
+[External benchmark](docs/assurance.md) | [Maintainer pilot](docs/pilot.md)

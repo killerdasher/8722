@@ -66,6 +66,10 @@ def dossier(
                 "citation": record["citation"],
                 "duplicate_content_or_origin": repeated,
                 "status": record["status"],
+                "observed": record.get(
+                    "publication_or_observation_date", "unspecified"
+                ),
+                "retrieved": record.get("retrieved", "unspecified"),
             }
         )
         if record["kind"] == "observation":

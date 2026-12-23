@@ -1,7 +1,10 @@
 """Local indexing of an explicitly supplied public document."""
 
 import hashlib
+import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -43,8 +46,37 @@ def inspect_document(
         "confidence": "Local fingerprint. Operator-supplied origin requires verification.",
     }
     if suffix == ".pdf":
-        if not raw.startswith(b"%PDF-") or term:
-            raise ValueError("invalid PDF or unsupported text query")
+        if not raw.startswith(b"%PDF-"):
+            raise ValueError("invalid PDF")
+        if term:
+            try:
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-I",
+                        str(Path(__file__).with_name("pdf_index.py")),
+                    ],
+                    input=json.dumps(term).encode() + b"\n" + raw,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    timeout=8,
+                    check=True,
+                )
+            except subprocess.SubprocessError:
+                record.update(
+                    status="incomplete", extraction="PDF text indexing unavailable"
+                )
+                return record
+            index = json.loads(result.stdout)
+            record.update(
+                index,
+                term=redact_label(term),
+                extraction="PDF text layer",
+                citation="page numbers, one-based",
+            )
+            if index["pages_with_text"] != index["pages"]:
+                record["status"] = "incomplete"
+            return record
         record.update(status="incomplete", extraction="PDF fingerprint only")
         return record
     lines = raw.decode("utf-8-sig").splitlines()

@@ -50,7 +50,10 @@ def inspect_file(
             raise ValueError("finding limit exceeded")
     for number, line in enumerate(lines, 1):
         for rule, pattern, severity, fix in RULES:
-            if rule == "8722-DEBUG" and path.name != "settings.py":
+            if rule == "8722-DEBUG" and not (
+                path.name == "settings.py"
+                or (path.parent.name == "settings" and path.suffix == ".py")
+            ):
                 continue
             if pattern.search(line):
                 if len(findings) >= 5000:
@@ -91,7 +94,7 @@ class ReviewCache:
                     "path": name,
                     "digest": digest,
                     "snapshot": SNAPSHOT_SHA256,
-                    "rules": 6,
+                    "rules": 7,
                 }
             )
         ).hexdigest()

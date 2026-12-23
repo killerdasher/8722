@@ -6,6 +6,7 @@ import tomllib
 from typing import Any
 
 from .policy import TOKEN_PATTERN
+from .versions import semver
 
 PIN = re.compile(
     r"([A-Za-z0-9](?:[A-Za-z0-9._-]{0,198}[A-Za-z0-9])?)\s*==\s*([0-9]+(?:\.[0-9]+){0,9})"
@@ -65,7 +66,7 @@ def manifest_metadata(name: str, lines: list[str]) -> dict[str, Any]:
                     or obj.get("link")
                     or obj.get("name", match[1]) != match[1]
                     or not isinstance(version, str)
-                    or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version)
+                    or semver(version) is None
                 ):
                     unsupported += 1
                     continue

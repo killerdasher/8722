@@ -60,6 +60,7 @@ with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
         root / "SECURITY.md",
         root / "CHANGELOG.md",
         root / "docs/architecture.md",
+        root / "docs/pilot.md",
         root / "docs/assurance.md",
         root / "docs/checkpoint.md",
         root / "docs/comparison.md",

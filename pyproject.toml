@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "8722"
-version = "0.1.0a5"
+version = "0.1.0a6"
 description = "Local assurance and public document evidence workbench"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{name = "killerdasher"}]
 dependencies = []
+[project.optional-dependencies]
+pdf = ["pypdfium2==5.16.0"]
 [dependency-groups]
 dev = ["ruff==0.16.0", "pytest==9.1.1", "mypy==2.3.0", "setuptools==84.2.1"]
 [project.scripts]

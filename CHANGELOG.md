@@ -1,3 +1,6 @@
+# 0.1.0a6
+Review decisions, bounded local report viewer, dossier timeline, optional PDF page indexing, split Django settings coverage, npm prerelease matching and advisory refresh tooling.
+
 # 0.1.0a5
 Added Python and npm lockfile advisory matching, CI release comparisons, and verified offline dossier handoff.
 
